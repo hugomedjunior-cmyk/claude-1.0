@@ -9,16 +9,19 @@
   revisar.py revisa turno.json                     revisa todas las respuestas del turno
   revisar.py anota enviado turno.json 1 3          enviado, pendiente o sin_contestar
   revisar.py resuelto 3                            cierra el pendiente 3
+  revisar.py tarifa externa 30                     envío mínimo por zona: colonia, externa o norte
+  revisar.py sincroniza app.json                   copia precios, zonas y tarifas de la app de entregas
   revisar.py reporte                               lo que pasó hoy
 
 turno.json es una lista. Lo que escriben los clientes va ahí, nunca en la línea de comandos:
   [{"cliente": "Ana", "pregunta": "¿Tienen frijoles?", "respuesta": "Sí hay. La bolsa cuesta $35.",
     "productos": ["Frijoles La Olla AM"], "cuenta": [], "nota": "preguntó por frijoles"}]
-"productos", "cuenta" y "nota" son opcionales. Sin "respuesta", el mensaje no se contesta.
+"productos", "cuenta", "nota", "colonia" y "cp" son opcionales. Con "colonia" calcula el envío. Sin "respuesta", el mensaje no se contesta.
 
 Todo queda en ~/.claude/recepcionista-am/ (o en la carpeta de $RECEPCIONISTA_HOME).
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -30,6 +33,8 @@ from pathlib import Path
 
 CASA = Path(os.environ.get("RECEPCIONISTA_HOME") or Path.home() / ".claude" / "recepcionista-am").expanduser()
 DATOS, BITACORA = CASA / "datos.json", CASA / "bitacora.json"
+SKILL = Path(__file__).resolve().parent.parent
+INICIALES, ZONAS = SKILL / "datos-iniciales.json", SKILL / "references" / "zonas.csv"
 
 TELEFONO = "6141887035"
 ABRE, CIERRA = (9, "am"), (9, "pm")
@@ -47,18 +52,20 @@ CLAVES = {
     "promociones": "promociones vigentes",
     "fiado": "qué se contesta si piden fiado",
     "horario_especial": "horario de días festivos",
+    "tiempo_entrega": "en cuánto tiempo llega un pedido",
     "enlaces": "otros enlaces permitidos",
 }
 
 # Los patrones se comparan contra el texto en minúsculas y sin acentos.
 PROMESAS = {
-    "pagos": r"efectivo|transferencia|tarjeta|mercado pago|spei|deposito|terminal",
+    "pagos": r"efectivo|transferencia|tarjeta|mercado pago|spei|deposito|terminal|\bbonos\b|\bvales\b",
     "domicilio": r"domicilio|(?<!te )(?<!le )\benvios?\b|enviamos|te l[oa]s? llev|llevamos|repart|entregamos en tu",
     "apartados": r"\bapart(o|e|amos|ad|ar)|te l[oa]s? (guard|separ)|guardamos|separamos",
     "cambios": r"devoluci|devolvemos|reembols|te l[oa]s? (cambi|repon)|regresamos (el|tu) dinero",
     "facturas": r"factur",
     "promociones": r"descuent|promoci|\bofertas?\b|gratis|rebaja|\b\dx\d\b|\d ?%|te l[oa]s? dejo en",
     "fiado": r"\bfiad|\bfiamos|te fio|a credito",
+    "tiempo_entrega": r"\ben (unos |unas |menos de )?\d+ ?(min|hora)|media hora|llega(mos|n)? (en|a las)|en un rato",
 }
 # Lo que suele escribir un cliente cuando pregunta por lo mismo.
 PREGUNTAS = {
@@ -69,7 +76,12 @@ PREGUNTAS = {
     "facturas": "",
     "promociones": r"|menos\b|ultimo precio|mas barato|me l[oa]s? dej",
     "fiado": r"|\bfian\b|fiar|te l[oa]s? pago (despues|luego|el)",
+    "tiempo_entrega": "",
 }
+PAGOS = {"terminal": r"tarjeta|terminal", "transferencia": r"transferencia|spei|deposito", "mercado pago": r"mercado pago",
+         "efectivo": r"efectivo", "bonos": r"\bbonos?\b|\bvales?\b"}
+GRUPOS = {"colonia": "a", "externa": "b", "norte": "c"}  # letras que usa la app de entregas
+NOMBRE_GRUPO = {"a": "tu colonia", "b": "externa", "c": "norte", "m": "tarifa guardada"}
 # "Te confirmo si llevamos" deja la duda abierta; "te confirmo que sí llevamos" ya prometió. Aquí importan los acentos.
 DUDA = re.compile(r"\bdéjame (confirm|revis|pregunt|verific|chec)\w*(?! que\b|[:,])"
                   r"|\bte (l[oa]s? )?(confirmo|confirmamos|digo|decimos|aviso|avisamos)\b(?! que\b|[:,])"
@@ -118,8 +130,10 @@ def guarda(ruta, algo):
 
 
 def datos():
-    d = lee(DATOS, {})
-    for k in ("datos", "precios", "hay"):
+    d = lee(DATOS, None)
+    if d is None:
+        d = lee(INICIALES, {})
+    for k in ("datos", "precios", "hay", "tarifas", "zonas"):
         d.setdefault(k, {})
     return d
 
@@ -180,9 +194,33 @@ def suma(d, renglones):
     return total.quantize(Decimal("0.01")), detalle
 
 
+def envio_de(d, colonia, cp=""):
+    """(nombre, grupo, monto) de una colonia. El monto es None si el dueño todavía no lo define."""
+    with open(ZONAS, encoding="utf-8") as h:
+        todas = list(csv.DictReader(h))
+    todas += [{"cp": "", "colonia": z["colonia"], "grupo": ""} for i, z in d["zonas"].items()
+              if i.startswith("otra-") and z.get("colonia")]
+    q, cp = simple(colonia).strip(), str(cp or "").strip()
+    de_cp = [z for z in todas if not cp or z["cp"] == cp]
+    hallo = [z for z in de_cp if simple(z["colonia"]) == q]
+    # Un nombre a medias no se adivina: "Centro" no es "Centro Ladrillero Norte".
+    parecidas = hallo if len(hallo) > 1 else [] if hallo else [z for z in de_cp if len(q) > 3 and q in simple(z["colonia"])]
+    if parecidas:
+        opciones = "; ".join(f"{z['colonia']} ({z['cp'] or 'agregada'})" for z in parecidas[:6])
+        raise Problema(f"«{colonia}» no es exacta. ¿Será {opciones}? Pregúntale al cliente y escribe el nombre completo, o el \"cp\".")
+    if not hallo:
+        return colonia, "", None
+    z = hallo[0]
+    clave = (z["cp"] or "otra") + "-" + re.sub(r"[^a-z0-9]+", "-", simple(z["colonia"])).strip("-")[:90]
+    propia = d["zonas"].get(clave, {})
+    g = propia.get("g") or GRUPOS.get(z["grupo"], "q")
+    monto = propia.get("monto") if g == "m" else d["tarifas"].get(g)
+    return z["colonia"], g, None if monto is None else Decimal(str(monto))
+
+
 # ------------------------------------------------------------------ la revisión
 
-def revisa(texto, d, productos=(), cuenta=(), pregunta=""):
+def revisa(texto, d, productos=(), cuenta=(), pregunta="", colonia="", cp=""):
     errores, avisos = [], []
     texto = unicodedata.normalize("NFC", texto.strip())
     if not texto:
@@ -222,7 +260,8 @@ def revisa(texto, d, productos=(), cuenta=(), pregunta=""):
     if re.search(r"\bsoy (una |un )?(persona|human[oa])|no soy (un |una )?(ro)?bot|no soy (una )?maquina", s):
         errores.append("No digas que eres una persona. Usa la respuesta honesta de SKILL.md.")
     if re.search(r"(recibimos|recibi|cayo|llego|quedo|confirmado|confirmamos|se reflejo)\b.{0,25}\b(pago|transferencia|deposito)"
-                 r"|\b(pago|transferencia|deposito)\b.{0,25}(recibid|confirmad|reflejad|cayo|llego)", s):
+                 r"|\b(pago|transferencia|deposito)\b.{0,25}(recibid|confirmad|reflejad|cayo|llego)",
+                 re.sub(r"\bno recibimos (transferencia|deposito)s?", "", s)):
         errores.append("Da un pago por recibido. Solo el dueño lo confirma, después de ver su banco.")
 
     # Precios
@@ -235,8 +274,20 @@ def revisa(texto, d, productos=(), cuenta=(), pregunta=""):
         total, detalle = suma(d, cuenta)
         en_juego.update({c: None for _, c, _, _ in detalle})
     palabras = claves_de(s)
-    en_juego.update({c: None for c in d["precios"] if claves_de(c) and claves_de(c) <= palabras})
+    dichos = {c: claves_de(c) for c in d["precios"] if claves_de(c) and claves_de(c) <= palabras}
+    # "Papas caseras grandes" no autoriza el precio de "Papas caseras".
+    en_juego.update({c: None for c, k in dichos.items() if not any(k < otro for otro in dichos.values())})
     validos, vencidos = {total} if total is not None else set(), []
+    envio, zona_ok = None, False
+    if colonia:
+        lugar, grupo, envio = envio_de(d, colonia, cp)
+        zona_ok = envio is not None
+        if zona_ok:
+            validos |= {envio} | ({total + envio} if total is not None else set())
+        elif grupo == "x":
+            avisos.append(f"El dueño marcó {lugar} como «No llevamos».")
+        elif not DUDA.search(texto.lower()):
+            errores.append(f"«{lugar}» no tiene tarifa de envío. Pregúntale al dueño cuánto cobra.")
     for c in en_juego:
         try:
             validos.add(precio_vigente(d, c)[1])
@@ -244,6 +295,14 @@ def revisa(texto, d, productos=(), cuenta=(), pregunta=""):
             vencidos.append(str(e))
     montos = [a or b for a, b in re.findall(
         r"\$ ?(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?) ?(?:pesos|varos|mxn)", sin_enlaces)]
+    tarifas = {Decimal(str(x)) for x in d["tarifas"].values()}
+    if not colonia and len(tarifas) == 3 and re.search(r"envio|domicilio|llevamos", s):
+        dichas = {Decimal(m.replace(",", "").rstrip(".") or 0) for m in montos}
+        if tarifas <= dichas:  # explica las tres zonas completas
+            validos |= tarifas
+            zona_ok = True
+        elif tarifas & dichas:
+            errores.append("Da una tarifa de envío sin saber la colonia. Ponla en \"colonia\" o pregúntasela al cliente.")
     for m in montos:
         if Decimal(m.replace(",", "").rstrip(".") or 0) not in validos:
             errores.append(f"El monto ${m} no sale de un precio confirmado. " + (" ".join(vencidos) or
@@ -283,6 +342,15 @@ def revisa(texto, d, productos=(), cuenta=(), pregunta=""):
         asiente = re.search(patron + PREGUNTAS[clave], q) and re.search(AFIRMA, s) and not DUDA.search(texto.lower())
         if toca or asiente:
             dato = d["datos"].get(clave)
+            if clave == "domicilio" and zona_ok:
+                continue
+            if clave == "pagos" and dato:
+                dice = simple(dato["valor"])
+                dicho = s + (" " + q if asiente else "")  # "claro" acepta lo que venía en la pregunta
+                otros = [n for n, x in PAGOS.items() if re.search(x, dicho) and not re.search(x, dice)]
+                if otros and not re.search(r"\bno\b", s):
+                    errores.append(f"Ofrece {' y '.join(otros)}, y el dueño dijo: «{dato['valor']}».")
+                    continue
             if dato:
                 avisos.append(f"Habla de {CLAVES[clave]}. El dueño dijo: «{dato['valor']}» ({dato['fecha']}). Que coincida.")
             else:
@@ -334,6 +402,8 @@ def c_estado(a):
         print(f"  {c}: {pesos(p['precio'])}" + (f"  VENCIDO, hace {dias} días" if dias > DIAS_PRECIO else f" ({p['fecha']})"))
     if not d["precios"]:
         print("  Ninguno todavía.")
+    if d["tarifas"]:
+        print("ENVÍO DESDE: " + ", ".join(f"{n} {pesos(d['tarifas'][k])}" for n, k in GRUPOS.items() if k in d["tarifas"]))
     print("EXISTENCIAS DE HOY")
     hoy = [(c, h) for c, h in sorted(d["hay"].items()) if h["fecha"] == ahora().date().isoformat()]
     for c, h in hoy:
@@ -372,6 +442,33 @@ def c_precio(a):
     print(f"Guardado. {clave}: {pesos(p)}" + (f" (antes {pesos(antes['precio'])})" if antes else ""))
 
 
+def c_tarifa(a):
+    d = datos()
+    d["tarifas"][GRUPOS[a.zona]] = str(cantidad(a.monto))
+    guarda(DATOS, d)
+    print(f"Guardado. Envío {a.zona}: {pesos(cantidad(a.monto))}. Cámbialo también en la app de entregas.")
+
+
+def c_sincroniza(a):
+    try:
+        app = json.loads(Path(a.archivo).expanduser().read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Problema(f"No pude leer {a.archivo}: {e}")
+    d, n = datos(), 0
+    for p in app.get("productos", []):
+        clave = next((c for c in d["precios"] if simple(c) == simple(p["nombre"])), p["nombre"])
+        if p.get("activo") is False:
+            d["precios"].pop(clave, None)
+        elif p.get("fecha", "") >= d["precios"].get(clave, {}).get("fecha", ""):
+            d["precios"][clave] = {"precio": str(cantidad(p["precio"])), "fecha": date.fromisoformat(p["fecha"]).isoformat()}
+            n += 1
+    if "zonas" in app:
+        d["zonas"] = app["zonas"]
+    d["tarifas"].update({k: str(cantidad(v)) for k, v in app.get("tarifas", {}).items() if k in GRUPOS.values()})
+    guarda(DATOS, d)
+    print(f"Listo: {n} precios, {len(d['zonas'])} colonias cambiadas y {len(d['tarifas'])} tarifas.")
+
+
 def c_hay(a):
     d = datos()
     nombre = busca(a.producto, d["precios"]) or busca(a.producto, d["hay"]) or a.producto.strip()
@@ -407,11 +504,18 @@ def c_revisa(a):
             print(f"{i}. {f['cliente']}: no se contesta. {f.get('nota', '')}".rstrip())
             continue
         try:
-            errores, avisos = revisa(texto, d, f.get("productos") or [], f.get("cuenta") or [], f.get("pregunta") or "")
+            errores, avisos = revisa(texto, d, f.get("productos") or [], f.get("cuenta") or [], f.get("pregunta") or "",
+                                     f.get("colonia") or "", f.get("cp") or "")
         except Problema as e:
             errores, avisos = [str(e)], []
         detenidas += bool(errores)
         print(f"{i}. {f['cliente']}: {'DETENIDA' if errores else 'pasa'}")
+        if f.get("colonia"):
+            try:
+                lugar, g, monto = envio_de(d, f["colonia"], f.get("cp") or "")
+                print(f"     Envío a {lugar}: " + (f"{pesos(monto)} ({NOMBRE_GRUPO.get(g, g)})" if monto is not None else "sin tarifa"))
+            except Problema:
+                pass
         for e in errores:
             print("     ERROR  " + e)
         for v in avisos:
@@ -463,6 +567,8 @@ def main():
     s = sub.add_parser("dato"); s.add_argument("clave"); s.add_argument("valor"); s.set_defaults(f=c_dato)
     s = sub.add_parser("precio"); s.add_argument("producto"); s.add_argument("precio"); s.set_defaults(f=c_precio)
     s = sub.add_parser("hay"); s.add_argument("producto"); s.add_argument("valor", choices=["si", "sí", "no"]); s.set_defaults(f=c_hay)
+    s = sub.add_parser("tarifa"); s.add_argument("zona", choices=list(GRUPOS)); s.add_argument("monto"); s.set_defaults(f=c_tarifa)
+    s = sub.add_parser("sincroniza"); s.add_argument("archivo"); s.set_defaults(f=c_sincroniza)
     s = sub.add_parser("cuenta"); s.add_argument("renglones", nargs="+"); s.set_defaults(f=c_cuenta)
     s = sub.add_parser("revisa"); s.add_argument("turno"); s.set_defaults(f=c_revisa)
     s = sub.add_parser("anota"); s.add_argument("estado", choices=ESTADOS); s.add_argument("turno")

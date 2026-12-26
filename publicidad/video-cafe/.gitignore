@@ -1,0 +1,6 @@
+cafe*.npy
+*.mp4
+*.wav
+hoja.png
+__pycache__/
+v_sim*.png

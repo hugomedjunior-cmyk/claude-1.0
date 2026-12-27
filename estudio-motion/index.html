@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estudio de motion</title>
+<meta name="claude:search" content="Herramienta en español para crear gráficos en movimiento: títulos con rebote, ruleta con confeti, celular y compu en 3D, mensajes, pago aprobado y fondos animados en bucle. Se editan textos, colores, formato y duración, se ven al momento en la vista previa y se exportan como video MP4 o imagen PNG para montarlos en CapCut. Incluye modo croma para usarlos encima de otro video. Generador de motion graphics, plantillas para reels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;src:url(fuentes/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Anton;src:url(fuentes/anton.woff2) format("woff2")}
+@font-face{font-family:Fredoka;src:url(fuentes/fredoka.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Space Grotesk";src:url(fuentes/space-grotesk.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Instrument Serif";src:url(fuentes/instrument-serif.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";src:url(fuentes/jetbrains-mono.woff2) format("woff2");font-weight:500}
+:root{color-scheme:light dark;--hielo:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f5fa);--suave:light-dark(#476069,#9dbcc7);--linea:light-dark(#c4dde6,#1d4a5b);--campo:light-dark(#f1f9fc,#072937);--rosa:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:19px;margin-right:auto}h2{font-size:21px}h3{font-size:16px}p{margin:0}
+.top{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px;background:var(--hielo)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:10px;min-height:44px;padding:0 14px}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+[hidden]{display:none!important}
+
+.escena{background:var(--hielo);padding:4px 16px 8px;display:grid;grid-template-rows:minmax(0,1fr) auto;position:sticky;top:0;z-index:5;height:46svh}
+#marco{position:relative;display:grid;place-items:center}
+#hoja{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(6,34,46,.25)}
+#vista{display:block;width:100%;height:100%}
+#zonas{position:absolute;inset:0;pointer-events:none;border:solid rgba(255,46,126,.28);border-width:11.5% 0 0}
+#zonas::before,#zonas::after{content:"";position:absolute;background:rgba(255,46,126,.28)}
+#zonas{border:0}#zonas::before{inset:0 0 88.5%}#zonas::after{inset:79% 0 0}
+.repro{display:flex;align-items:center;gap:10px;padding-top:6px}
+.repro button{display:grid;place-items:center;width:44px;padding:0;border-radius:50%;background:var(--ink);color:var(--hielo);flex:none}
+.repro output{font-variant-numeric:tabular-nums;font-size:14px;color:var(--suave);flex:none}
+.repro .liga{width:auto;background:none;color:var(--ink);font-size:14px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;border-radius:6px}.liga[aria-pressed=true]{text-decoration-color:var(--rosa);text-decoration-thickness:3px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;background:none;margin:0;--v:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--v),var(--linea) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--rosa);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--linea)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--linea)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--rosa);border:3px solid var(--panel)}
+
+.galeria{padding:12px 0 4px}
+.tabs{display:flex;gap:4px;padding:0 16px}
+.tabs button{font-weight:600;padding:0 12px;color:var(--suave);border-radius:10px 10px 0 0;border-bottom:4px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--rosa)}
+#minis{display:flex;gap:10px;overflow-x:auto;padding:12px 16px;scroll-snap-type:x proximity}
+.mini{flex:none;width:92px;padding:0;text-align:left;font-size:13px;line-height:1.25;scroll-snap-align:start;scroll-margin:16px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.mini canvas{width:100%;aspect-ratio:9/16;border-radius:10px;display:block;background:var(--hielo)}
+.mini[aria-pressed=true]{font-weight:700}.mini[aria-pressed=true] canvas{outline:4px solid var(--rosa);outline-offset:-1px}
+
+.panel{padding:0 16px 24px}
+.grupo{border-top:1px solid var(--linea);padding:18px 0;display:grid;gap:14px}
+.grupo:first-child{border-top:0}
+.grupo>div:first-child:not(.campo){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grupo .liga{font-size:14px;padding:0 4px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.campo{display:grid;gap:6px;font-size:15px}.campo>span:first-child,.campo>label{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.campo output{font-weight:400;color:var(--suave);font-variant-numeric:tabular-nums}.campo small{font-size:13px;color:var(--suave)}
+.campo input:not([type]),.campo input[type=text],textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--linea);border-radius:10px;background:var(--campo);font-size:16px}
+textarea{resize:vertical;line-height:1.4}select{background:var(--panel)}
+.si{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600}.si input{width:22px;height:22px;accent-color:var(--rosa);margin:0}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops button{border:1px solid var(--linea);padding:0 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+.ops button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ops i{display:flex}.ops i b{width:12px;height:22px}.ops i b:first-child{border-radius:6px 0 0 6px}.ops i b:last-child{border-radius:0 6px 6px 0}
+.tintas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;text-align:center}
+.tintas input{width:100%;height:44px;padding:3px;border:1px solid var(--linea);border-radius:10px;background:var(--panel);cursor:pointer}
+.img{display:flex;gap:8px;align-items:center}.img label{border:1px dashed var(--suave);border-radius:10px;min-height:44px;padding:0 14px;display:flex;align-items:center;cursor:pointer;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}.img input{position:absolute;opacity:0;width:1px;height:1px}.img label:focus-within{outline:3px solid var(--rosa)}
+
+.salida{position:fixed;inset:auto 0 0;z-index:8;background:var(--panel);border-top:1px solid var(--linea);padding:10px 16px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}
+.salida>div{display:flex;gap:8px}
+.fuerte{background:var(--rosa);color:#06222e;font-weight:700;flex:1;min-height:48px;position:relative;overflow:hidden}
+.fuerte:disabled{cursor:progress}.fuerte span{position:relative}.fuerte::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);transform-origin:0 0;transform:scaleX(var(--p,0))}
+.borde{border:1px solid var(--linea);font-weight:600;flex:none}
+#aviso{font-size:14px;color:var(--ink)}#aviso:empty{display:none}
+body{padding-bottom:84px}
+#vacio{color:var(--suave);font-size:15px}#clips{display:grid;gap:10px}
+.clip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--hielo);border-radius:14px;padding:10px}
+.clip video,.clip img{grid-row:span 2;width:64px;height:86px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#d5dde0 0 25%,#fff 0 50%) 0 0/14px 14px}
+.clip p{font-size:14px;overflow-wrap:anywhere;line-height:1.3}.clip p b{display:block}.clip div{display:flex;flex-wrap:wrap;gap:6px}.clip button{min-height:40px;font-size:14px;padding:0 12px}.clip .g{background:var(--ink);color:var(--hielo);font-weight:600}
+ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+
+@media(min-width:640px){
+ body{padding-bottom:0}main{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:start}
+ .escena{height:calc(100svh - 44px);top:0;grid-row:1/3;padding:10px 16px 16px}
+ .salida{position:sticky;bottom:0;margin:0 -16px;order:9}
+ .panel{padding-bottom:0}
+}
+@media(min-width:1060px){
+ html,body{height:100%}body{overflow:hidden;display:flex;flex-direction:column}
+ main{flex:1;min-height:0;grid-template-columns:300px minmax(0,1fr) 390px;align-items:stretch;overflow:hidden}
+ .escena{grid-row:auto;grid-column:2;height:auto;position:static;padding:12px 32px 20px}
+ .galeria{grid-column:1;grid-row:1;overflow-y:auto;padding-top:8px}.tabs{position:sticky;top:-8px;background:var(--panel);z-index:2;padding-top:4px}.tabs button{padding:0 10px}
+ #minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:14px}.mini{width:auto}
+ .panel{overflow-y:auto}
+}
+</style>
+</head>
+<body>
+<claude-header class="top"><h1>Estudio de motion</h1></claude-header>
+<main>
+  <section class="escena" aria-label="Vista previa">
+    <div id="marco"><div id="hoja"><canvas id="vista"></canvas><div id="zonas" hidden></div></div></div>
+    <div class="repro">
+      <button id="play" type="button" aria-label="Pausar"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path id="icono" d="M4 2h4v14H4zM10 2h4v14h-4z"/></svg></button>
+      <input id="tiempo" type="range" min="0" max="1" step="0.001" value="0" aria-label="Momento del clip">
+      <output id="reloj">0.0 s</output>
+      <button id="verzonas" class="liga" type="button" aria-pressed="false">Zonas</button>
+    </div>
+  </section>
+  <section class="galeria" aria-label="Plantillas">
+    <div class="tabs" id="tabs"></div>
+    <div id="minis"></div>
+  </section>
+  <section class="panel" aria-label="Ajustes">
+    <div class="grupo" id="contenido"></div>
+    <div class="grupo" id="ggfondo"></div>
+    <div class="grupo" id="ggcolor"></div>
+    <div class="grupo" id="ggformato"></div>
+    <div class="grupo">
+      <h2>Clips listos</h2>
+      <p id="vacio">Aquí se juntan los clips que exportes. Se borran al cerrar la página, así que guárdalos.</p>
+      <div id="clips"></div>
+    </div>
+    <div class="grupo">
+      <h2>Para montarlo en CapCut</h2>
+      <ol id="pasos"></ol>
+    </div>
+    <div class="salida">
+      <p id="aviso" role="status"></p>
+      <div><button id="exportar" class="fuerte" type="button"><span>Exportar MP4</span></button><button id="cancelar" class="borde" type="button" hidden>Cancelar</button><button id="png" class="borde" type="button">PNG</button></div>
+    </div>
+  </section>
+</main>
+<script src="js/mp4-muxer.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/titulos.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/estudio.js"></script>
+<script src="js/exportar.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

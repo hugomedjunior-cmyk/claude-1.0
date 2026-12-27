@@ -1,0 +1,12 @@
+[
+  { "nombre": "01-titulo-con-rebote", "tpl": "rebote" },
+  { "nombre": "02-titulo-palabra-por-palabra", "tpl": "palabras" },
+  { "nombre": "03-ruleta-con-confeti", "tpl": "ruleta" },
+  { "nombre": "04-celular-3d", "tpl": "celular" },
+  { "nombre": "05-pago-aprobado", "tpl": "pago" },
+  { "nombre": "06-comenta-la-palabra", "tpl": "comenta" },
+  { "nombre": "07-fondo-luz-suave-bucle", "tpl": "fondo-luz" },
+  { "nombre": "08-fondo-ondas-bucle", "tpl": "fondo-ondas" },
+  { "nombre": "09-etiqueta-oferta-croma-verde", "tpl": "pastilla", "fondo": "croma" },
+  { "nombre": "10-confeti-croma-verde", "tpl": "confeti", "fondo": "croma" }
+]

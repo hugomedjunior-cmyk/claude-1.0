@@ -1,0 +1,14 @@
+{
+ "muestra": false,
+ "audio_original": 0.5,
+ "escenas": [
+  {"voz": "¿Vas a armar la carne asada, o las botanas, y te faltan los accesorios?", "en": 0.0, "corte": [0.0, 4.56]},
+  {"voz": "No des vueltas hasta el súper.", "en": 4.73, "corte": [4.8, 6.64]},
+  {"voz": "Aquí en la tienda tenemos desde los cuchillos,", "en": 7.05, "corte": [6.84, 9.44]},
+  {"voz": "el cepillo para la parrilla,", "en": 10.2, "corte": [9.52, 11.24]},
+  {"voz": "las salseras,", "en": 12.61, "corte": [11.32, 12.4]},
+  {"voz": "¡y hasta el Kermato bien frío!", "en": 14.43, "corte": [12.42, 14.64]},
+  {"voz": "Manda tu lista por WhatsApp.", "en": 17.35, "corte": [14.82, 16.36]},
+  {"voz": "Minisúper A Eme, tu aliado de cada día.", "en": 19.11, "corte": [16.48, 19.43]}
+ ]
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Motion graphics · El efecto compuesto</title>
+<style>@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+body{margin:0;background:#1d0f0a}canvas{height:100vh;display:block;margin:auto}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Todo se dibuja a la MISMA escala lineal en los dos lados: K pixeles por peso.
+const K=.013, FLOOR=1520, W=1080, H=1920;
+const debt=[10000], step=[0];
+for(let m=1;m<=120;m++){step[m]=debt[m-1]*.5/12;debt[m]=debt[m-1]+step[m]}
+const inv=y=>10000*1.1**y;                       // capitaliza una vez al año
+const debtAt=y=>10000*(1+.5/12)**(12*y);
+const C={amber:'#F6AE1C',amber2:'#DD8A08',red:'#C4122F',red2:'#8C0A20',ink:'#1D0F0A',paper:'#FFFDF6',wood:'#4A2412'};
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ph=(t,a,b)=>cl((t-a)/(b-a));
+const out=p=>1-(1-p)**3, io=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2, mix=(a,b,p)=>a+(b-a)*p;
+const rnd=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+function font(px,w=800,st='normal'){g.font=`${w} ${px}px Archivo`;g.fontStretch=st}
+// cifras de ancho fijo para que el contador no baile
+function num(s,x,y,px,color,st='condensed'){font(px,800,st);g.fillStyle=color;g.textAlign='center';g.textBaseline='alphabetic';
+  const d=g.measureText('0').width*1.02, w=[...s].map(ch=>/\d/.test(ch)?d:g.measureText(ch).width*1.02);
+  let X=x-w.reduce((a,b)=>a+b,0)/2;[...s].forEach((ch,i)=>{g.fillText(ch,X+w[i]/2,y);X+=w[i]})}
+function txt(s,x,y,px,color,w=600,al='center',st='normal'){font(px,w,st);g.fillStyle=color;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(s,x,y)}
+
+function shelves(x0,x1,dark,cam,par){ // anaquel de la tienda, en silueta
+  g.save();g.beginPath();g.rect(x0,0,x1-x0,Math.min(H,FLOOR+cam));g.clip();
+  const gap=330,off=cam*par;const a=Math.floor((off-H+FLOOR-200)/gap),b=Math.ceil((off+H+200)/gap);
+  for(let i=a;i<=b;i++){const y=FLOOR-60-i*gap+off;g.fillStyle=dark;g.globalAlpha=.34;g.fillRect(x0,y,x1-x0,16);g.globalAlpha=.17;
+    let x=x0+10,n=0;while(x<x1){const r=rnd(i*31+n*7+x0),w=52+r*46,h=90+rnd(i*17+n*3+x0)*120,k=Math.floor(rnd(i+n*13+x0)*3);
+      g.beginPath();
+      if(k===0)g.roundRect(x,y-h,w,h,[14,14,4,4]);
+      else if(k===1){g.roundRect(x+w*.3,y-h-34,w*.4,40,6);g.roundRect(x,y-h,w,h,[26,26,6,6])}
+      else g.rect(x,y-h*.8,w+18,h*.8);
+      g.fill();x+=w+14+r*22;n++}
+  }g.restore();g.globalAlpha=1}
+
+function coins(cx,base,val,s,w){ // una moneda = $1,000
+  const th=13*s, n=val/1000, full=Math.floor(n+1e-6), ry=mix(12,32,cl((s-.06)/.94));
+  g.fillStyle='rgba(29,15,10,.28)';g.beginPath();g.ellipse(cx+20,base+4,w/2+26,ry+8,0,0,7);g.fill();
+  const lay=(i,f)=>{const y=base-i*th,dx=s>.5?(rnd(i+3)-.5)*12:0,h=th*f;
+    const gr=g.createLinearGradient(cx-w/2,0,cx+w/2,0);[[0,'#8a5a10'],[.22,'#FFE9A8'],[.5,'#D9A32B'],[.8,'#A66F12'],[1,'#6d430b']].forEach(q=>gr.addColorStop(...q));
+    g.fillStyle=gr;g.beginPath();g.ellipse(cx+dx,y,w/2,ry,0,0,Math.PI);g.lineTo(cx+dx-w/2,y-h);g.ellipse(cx+dx,y-h,w/2,ry,0,Math.PI,0,true);g.closePath();g.fill();
+    if(s>.4){g.strokeStyle='rgba(60,32,6,.55)';g.lineWidth=1.6;g.beginPath();g.ellipse(cx+dx,y,w/2,ry,0,0,Math.PI);g.stroke()}
+    return[cx+dx,y-h]};
+  let top;for(let i=0;i<full;i++)top=lay(i,1);if(n-full>.01)top=lay(full,n-full);
+  face(top[0],top[1],w,ry);return base-val*K*s}
+function face(x,y,w,ry){const gr=g.createLinearGradient(x-w/2,y-ry,x+w/2,y+ry);gr.addColorStop(0,'#FFF0BE');gr.addColorStop(.5,'#E3B03A');gr.addColorStop(1,'#B67C18');
+  g.fillStyle=gr;g.beginPath();g.ellipse(x,y,w/2,ry,0,0,7);g.fill();
+  const s=g.createLinearGradient(x-w/4,y-ry,x+w/4,y+ry);s.addColorStop(0,'#fff');s.addColorStop(1,'#a9abae');g.fillStyle=s;g.beginPath();g.ellipse(x,y,w*.31,ry*.62,0,0,7);g.fill();
+  g.strokeStyle='rgba(90,55,10,.5)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,w*.31,ry*.62,0,0,7);g.stroke()}
+
+function ticket(cx,base,val,s,w){ // cada franja es el interés de UN mes, a escala
+  const top=base-val*K*s,x=cx-w/2;
+  g.fillStyle='rgba(29,15,10,.3)';g.fillRect(x+22,Math.max(top,-60),w,Math.min(base,H)-Math.max(top,-60));
+  g.save();g.beginPath();g.rect(x,Math.max(top,-60),w,Math.min(base,H)-Math.max(top,-60));g.clip();
+  g.fillStyle=C.paper;g.fillRect(x,-60,w,H+60);
+  const seg=(a,b,label,amt,i)=>{const y1=base-a*K*s,y0=base-Math.min(b,val)*K*s,h=y1-y0;if(y1<-60||y0>H||h<=0)return;
+    if(i%2){g.fillStyle='#FBE3DD';g.fillRect(x,y0,w,h)}
+    const full=(b-a)*K*s;
+    if(full>=15){const f=cl(full*.6,10,w>280?34:20),yc=y0+full/2+f*.35;txt(label,x+18,yc,f,'#5b3a30',600,'left','condensed');txt(amt,x+w-18,yc,f,C.red,800,'right','condensed')}
+    else if(s>.5){g.fillStyle='rgba(196,18,47,.4)';g.fillRect(x+18,y0+full*.4,w*(.34+rnd(i)*.12),Math.max(1,full*.28));g.fillRect(x+w*.72,y0+full*.4,w*.22,Math.max(1,full*.28))}};
+  seg(0,10000,'Saldo inicial','$10,000',0);
+  for(let m=1;m<=120&&debt[m-1]<val;m++)seg(debt[m-1],debt[m],'Mes '+m,'+'+fmt(step[m]),m);
+  const e=g.createLinearGradient(x,0,x+w,0);e.addColorStop(0,'rgba(80,30,20,.18)');e.addColorStop(.08,'rgba(0,0,0,0)');e.addColorStop(.92,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(80,30,20,.22)');g.fillStyle=e;g.fillRect(x,-60,w,H+60);
+  g.restore();
+  if(top>-120){const r=mix(12,30,cl((s-.06)/.94)); // rollo de papel que se va desenrollando
+    const q=g.createLinearGradient(0,top-r*2,0,top+4);q.addColorStop(0,'#fff');q.addColorStop(.55,'#EFE3D6');q.addColorStop(1,'#C9B3A4');
+    g.fillStyle=q;g.beginPath();g.roundRect(x-8,top-r*2,w+16,r*2+3,r);g.fill();
+    g.fillStyle='#8a6a5c';g.beginPath();g.ellipse(x+w+4,top-r,r*.34,r*.8,0,0,7);g.fill();g.fillStyle=C.red2;g.beginPath();g.ellipse(x+w+4,top-r,r*.15,r*.36,0,0,7);g.fill()}
+  return top}
+
+function card(cx,y,name,sub,val,color,o={}){const w=o.w||484,h=o.h||206,a=o.a??1;if(a<=0||y>H||y+h<0)return;
+  g.save();g.globalAlpha=a;g.translate(cx,y+h/2);g.scale(o.k||1,o.k||1);
+  g.fillStyle='rgba(29,15,10,.32)';g.beginPath();g.roundRect(-w/2+10,-h/2+14,w,h,18);g.fill();
+  g.fillStyle=C.ink;g.beginPath();g.roundRect(-w/2,-h/2,w,h,18);g.fill();
+  txt(name,-w/2+30,-h/2+56,42,color,800,'left');txt(sub,w/2-30,-h/2+56,32,'#fff',500,'right');
+  num(val,0,h/2-(val.length>9?38:32),val.length>9?98:116,'#fff');g.restore()}
+
+function calendar(y,flip,cy=215){ // calendario de hojas sobre la línea que divide
+  const w=212,h=226,x=540-w/2;g.fillStyle='rgba(29,15,10,.3)';g.beginPath();g.roundRect(x+10,cy+14,w,h,14);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.roundRect(x,cy,w,h,14);g.fill();
+  g.save();g.beginPath();g.roundRect(x,cy,w,h,14);g.clip();g.fillStyle=C.ink;g.fillRect(x,cy,w,66);
+  txt('Año',540,cy+48,42,'#fff',700);num(String(y),540,cy+197,138,C.ink,'normal');
+  if(flip>0&&flip<1){const hh=(h-66)*(1-flip);g.fillStyle=`rgba(255,255,255,1)`;g.fillRect(x,cy+66,w,hh);g.fillStyle='rgba(29,15,10,.2)';g.fillRect(x,cy+66+hh,w,12)}
+  g.restore();g.fillStyle='#C9CCD0';[-60,60].forEach(d=>{g.beginPath();g.roundRect(540+d-6,cy-16,12,34,6);g.fill()})}
+
+function room(cam){
+  let a=g.createLinearGradient(0,0,0,FLOOR);a.addColorStop(0,C.amber2);a.addColorStop(.6,C.amber);a.addColorStop(1,'#FFC64A');g.fillStyle=a;g.fillRect(0,0,540,H);
+  a=g.createLinearGradient(0,0,0,FLOOR);a.addColorStop(0,C.red2);a.addColorStop(.6,C.red);a.addColorStop(1,'#DE2A44');g.fillStyle=a;g.fillRect(540,0,540,H);
+  shelves(0,540,'#8a4a00',cam,.55);shelves(540,1080,'#3d0009',cam,.55)}
+function counter(y){if(y>H)return;g.fillStyle=C.wood;g.fillRect(0,y,W,H-y+10);g.fillStyle='#7C4422';g.fillRect(0,y,W,34);g.fillStyle='#A9683A';g.fillRect(0,y,W,7);
+  g.fillStyle='rgba(29,15,10,.35)';g.fillRect(0,y+34,W,14);g.strokeStyle='rgba(20,8,2,.35)';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(0,y+150+i*72);g.bezierCurveTo(300,y+130+i*72,700,y+176+i*72,W,y+146+i*72);g.stroke()}
+  ['Ejemplo hipotético: no es promesa ni tasa de mercado.','Inversión: 10 % anual, reinvertida cada año.','Deuda: 50 % nominal anual, capitalización mensual, sin pagos.'].forEach((q,i)=>txt(q,540,y+90+i*40,31,'#F8EADD',i?500:700))}
+function divider(cam){g.fillStyle=C.ink;g.fillRect(537,0,6,FLOOR+cam>H?H:FLOOR+cam)}
+
+// valores con animación: Toño salta una vez al año; a Beto se le imprime mes por mes
+function values(bells,t,y0){let yr=y0,flip=0,vi=inv(y0),vd=debtAt(y0),drop=[];
+  for(const [b,y,d] of bells){if(t<b)break;yr=y;flip=ph(t,b,b+.16);
+    const p=ph(t,b+.08,b+.42);vi=mix(inv(y-1),inv(y),out(p));if(p<1)drop.push([b,y]);
+    const mp=ph(t,b+.05,b+.05+d)*12,mi=Math.floor(mp),i=(y-1)*12+mi;vd=mi>=12?debt[y*12]:debt[i]+step[i+1]*out(mp-mi)}
+  return{yr,flip,vi,vd,drop}}
+
+// 100 BPM: un pulso = 0.6 s = 18 cuadros. Campanas, golpe y cortes caen en la rejilla.
+const A_BELLS=[[1.2,1,1.1],[4.8,2,.55],[5.4,3,.55],[6,4,.55],[6.6,5,.9]];
+const B_BELLS=[[.3,6,.25],[.6,7,.25],[.9,8,.25],[1.2,9,.25],[1.5,10,.25]];
+const CLIMB=3.6, PER=.6, HIT=CLIMB+PER*5, PULL=8.4, PULL2=9.6;
+const beto=(top)=>Math.max(top-300,474);
+function sceneA(t){const v=values(A_BELLS,t,0),n=values(A_BELLS,T0??t,0);room(0);divider(0);counter(FLOOR);
+  const T=ticket(810,FLOOR,v.vd,1,330);coins(270,FLOOR,v.vi,1,300);fall(v.drop,t,v.vi);
+  card(270,FLOOR-v.vi*K-34-60-206,'Toño','tiene',fmt(n.vi),'#FFC23D');card(810,beto(T),'Beto','debe',fmt(n.vd),'#FF7C8C');
+  calendar(v.yr,v.flip)}
+function fall(d,t,vi){for(const [b,y] of d)for(let i=0;i<2;i++){const p=ph(t,b-.05+i*.1,b+.24+i*.1);if(p<=0||p>=1)continue;const y1=FLOOR-inv(y)*K;face(270+(i?16:-10),mix(y1-520,y1,p*p),300,32)}}
+function sceneB(t){
+  if(t<CLIMB-.12){const v=values(B_BELLS,t,5),n=values(B_BELLS,T0??t,5);room(0);divider(0);counter(FLOOR);
+    ticket(810,FLOOR,t<.5?v.vd:debt[120],1,330);coins(270,FLOOR,v.vi,1,300);fall(v.drop,t,v.vi);
+    card(270,FLOOR-v.vi*K-34-60-206,'Toño','tiene',fmt(n.vi),'#FFC23D');
+    const up=ph(t,.3,.7);card(810,mix(474,-300,up*up),'Beto','debe',fmt(n.vd),'#FF7C8C'); // el ticket se lleva la cifra fuera de cuadro
+    calendar(v.yr,v.flip);return}
+  // la cámara sube a la altura exacta de la deuda: cada año dura lo mismo y cada año hay más que subir
+  const y=5+cl((t-CLIMB)/PER,0,5), h=debtAt(y);
+  const pull=io(ph(t,PULL,PULL2)), sEnd=1050/(debt[120]*K), s=Math.exp(mix(0,Math.log(sEnd),pull));
+  const settle=t>HIT?Math.sin((t-HIT)*34)*Math.exp(-(t-HIT)*7)*46:0;
+  const camTop=h*K-(FLOOR-820)*io(ph(t,CLIMB-.12,CLIMB+PER*1.6)); // la punta queda a media pantalla
+  const start=0, camClimb=mix(start,camTop,ph(t,CLIMB-.12,CLIMB+PER*.9));
+  const cam=t<PULL?camClimb+settle:mix(camClimb,0,pull)*Math.pow(s,.9)*(1-pull);
+  room(cam);divider(cam);const base=FLOOR+cam;counter(base);
+  const w=mix(330,220,pull),w2=mix(300,220,pull);
+  const T=ticket(810,base,debt[120],s,w);
+  if(base<H+400){coins(270,base,inv(10),s,w2)}
+  if(t<PULL+.1)for(let k=6;k<=10;k++){const Y=base-debtAt(k)*K*s;if(Y<-200||Y>H+200)continue; // marcas de año a su altura real
+    g.globalAlpha=1-ph(t,PULL-.15,PULL+.1);g.fillStyle=C.ink;g.fillRect(0,Y-3,540,6);txt('Año '+k,40,Y-26,84,C.ink,800,'left','condensed');txt(fmt(debt[k*12]),40,Y+62,54,C.ink,700,'left','condensed');g.globalAlpha=1}
+  const tipY=base-h*K*s, k=1+.13*Math.exp(-(Math.max(0,t-HIT))*6)*(t>HIT?1:0);
+  const by=t<PULL?mix(1000,Math.max(474,Math.min(1240,tipY+120)),1):mix(Math.max(474,Math.min(1240,tipY+120)),760,pull);
+  card(810,mix(-300,by,out(ph(t,CLIMB-.12,CLIMB+.18))),'Beto','debe',fmt(debtAt(5+cl(((T0??t)-CLIMB)/PER,0,5))),'#FF7C8C',{k});
+  const ta=ph(t,PULL+.75,PULL2+.05);if(ta>0)card(270,base-inv(10)*K*s-60-206,'Toño','tiene',fmt(inv(10)),'#FFC23D',{a:ta});
+  const gp=out(ph(t,PULL2,PULL2+.5));if(gp>0){const y1=base-inv(10)*K*s-300,y0=T;g.strokeStyle=C.ink;g.lineWidth=6;const yy=mix(y1,y0,gp);
+    g.beginPath();g.moveTo(498,base-inv(10)*K*s);g.lineTo(498,mix(base-inv(10)*K*s,y0,gp));g.moveTo(470,base-inv(10)*K*s);g.lineTo(526,base-inv(10)*K*s);if(gp>.98){g.moveTo(470,y0);g.lineTo(526,y0)}g.stroke();
+    const a=ph(t,PULL2+.25,PULL2+.6);g.globalAlpha=a;txt('Diferencia',462,790,44,C.ink,700,'right');font(86,800,'condensed');g.textAlign='right';g.fillStyle=C.ink;g.fillText('$1.3 millones',462,876);g.globalAlpha=1}
+  calendar(Math.floor(y+1e-6),y<10?ph((t-CLIMB)%PER,0,.14):0)}
+const DUR={A:10.8,B:11.4};
+function draw(c,t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;(c==='A'?sceneA:sceneB)(t)}
+// desenfoque de movimiento: promedia n instantes dentro del obturador
+const acc=document.createElement('canvas');acc.width=W;acc.height=H;const ag=acc.getContext('2d');
+function frame(c,t,n=1,sh=1/60){if(n<2){draw(c,t);return}
+  T0=t;for(let i=0;i<n;i++){draw(c,t+sh*i/n);ag.globalAlpha=1/(i+1);ag.drawImage(cv,0,0)}g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(acc,0,0);T0=null}
+var T0=null;
+window.ready=document.fonts.load('800 40px Archivo').then(()=>document.fonts.load('500 40px Archivo'));
+if(!location.hash){ready.then(()=>{const t0=performance.now();(function f(){const T=((performance.now()-t0)/1000)%(DUR.A+DUR.B);T<DUR.A?draw('A',T):draw('B',T-DUR.A);requestAnimationFrame(f)})()})}
+</script>

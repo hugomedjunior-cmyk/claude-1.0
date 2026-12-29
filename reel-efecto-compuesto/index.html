@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Reel El efecto compuesto</title>
+<meta name="claude:search" content="Carpeta de producción de un reel vertical de 78 segundos sobre interés compuesto, contado desde una tienda de abarrotes mexicana. Trae tabla de 8 escenas, guion con diálogos, hooks, prompts para copiar en español e inglés, guía de edición, dos motion graphics en video, cierres y textos para redes. Fondo ámbar y rojo. También: storyboard, shooting script, guion técnico.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0f0a);--ink:light-dark(#1d0f0a,#f8eadd);--dim:light-dark(#6a4d40,#cdb3a4);--line:light-dark(#e3d5cb,#4b3127);--soft:light-dark(#fff3d6,#2e1a12);--red:light-dark(#b80f2a,#ff8292);--amb:#f6ae1c;--rojo:#b80f2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6.2vw,68px);font-weight:850;font-stretch:112%;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:820;font-stretch:108%;letter-spacing:-.01em;margin-bottom:14px}
+h3{font-size:20px;font-weight:750;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.w{max-width:1240px;margin:auto}.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.hero{display:grid;grid-template-columns:1fr 1fr}
+.hero>div{padding:clamp(28px,5vw,72px) max(4vw,16px)}
+.a{background:var(--amb);color:#1d0f0a;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.a p{font-size:18px;margin:0;max-width:44ch}
+.r{background:var(--rojo);color:#fff;display:grid;place-items:center;gap:14px}
+.duo{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;margin:0}
+.duo dt{font-weight:700}.duo dd{margin:0;font-size:clamp(28px,4vw,46px);font-weight:820;font-stretch:85%;font-variant-numeric:tabular-nums;line-height:1.1}
+.duo .d{color:#8c0a20}
+video{display:block;margin:auto;width:min(100%,330px);aspect-ratio:9/16;background:#1d0f0a;border-radius:14px;box-shadow:14px 16px 0 #7d0a1c}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+button{font:600 15px/1 Archivo,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#8c0a20;border-color:#fff}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+.note{font-size:14px;max-width:40ch;text-align:center;margin:0}
+nav{background:#1d0f0a;color:#fff;z-index:3}.scroll{overflow-x:auto}
+nav .scroll{display:flex;gap:4px;padding:0 max(4vw,12px)}nav a{flex:none;padding:14px 10px;text-decoration:none;font-weight:600;font-size:15px}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.soft{background:var(--soft)}.end{background:var(--rojo);color:#fff}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:700}th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.num td,.num th{font-variant-numeric:tabular-nums;text-align:right}.num td:first-child,.num th:first-child{text-align:left}
+.num tr:last-child td{font-weight:800;font-size:1.12em}.num td:nth-child(3){color:var(--red)}
+#tabla table{min-width:2900px;font-size:15px;line-height:1.45}#tabla td{width:236px;padding-right:22px}#tabla td:nth-child(2){width:134px;padding-left:12px}#tabla td:nth-child(6),#tabla td:nth-child(12){width:330px}
+#tabla thead th{background:var(--ink);color:var(--bg);padding:12px 14px 12px 10px;border:0}
+#tabla td:first-child{width:150px;font-weight:800;font-size:17px;padding-left:10px;padding-right:12px;line-height:1.2}
+@media(min-width:601px){#tabla td:first-child,#tabla th:first-child{position:sticky;left:0}#tabla td:first-child{background:var(--amb);color:#1d0f0a}}
+.hk{border-top:3px solid var(--ink);padding-top:14px}.hk q,.ci q{display:block;font-size:22px;line-height:1.22;font-weight:750;margin:4px 0 10px;quotes:none}
+.hk p,.ci p{font-size:15.5px;margin-bottom:6px}
+.sc{display:grid;grid-template-columns:230px minmax(0,1fr);gap:8px 36px;padding:22px 0;border-top:1px solid var(--line)}
+.sc p{margin-bottom:9px}.aco{color:var(--dim)}.dlg b{margin-right:8px;color:var(--red)}.dlg{font-size:18px}
+.pr{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:230px minmax(0,1fr) auto;gap:8px 36px;align-items:start}
+.pr p{margin:0}.pr small,.dim{color:var(--dim);font-size:14px}.gr{margin:34px 0 10px}
+.cp{background:var(--soft);padding:20px;border-radius:10px;display:flex;flex-direction:column;gap:12px}.cp div{white-space:pre-line;overflow-wrap:anywhere}.cp button{align-self:start;margin-top:auto}
+.end .cp{background:#fff;color:#1d0f0a}
+ol,ul{margin:0;padding-left:22px}li{margin-bottom:9px;max-width:66ch}li::marker{font-weight:800}
+.bar{height:30px;margin:4px 0 14px;background:var(--amb)}.bar.d{background:var(--rojo)}
+.sw{display:flex;height:46px;margin:6px 0 10px;border:1px solid var(--line)}.hk:last-child{grid-column:1/-1}.sw i{flex:1}
+.ci{border-top:3px solid #fff;padding-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+#prompts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.sc,.pr{grid-template-columns:minmax(0,1fr)}.pr button{justify-self:start}}
+@media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div{padding-block:30px}.r{padding-bottom:44px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding-right:7px}.num tr:last-child td{font-size:1em}.num td:last-child,.num th:last-child{padding-right:0}
+#tabla table{min-width:0;font-size:15px}#tabla td,#tabla td:first-child,#tabla td:nth-child(n){width:auto;padding-left:0}
+.stack thead{display:none}.stack tr{display:block;padding:14px 0;border-bottom:3px solid var(--ink)}.stack td{display:block;border:0;padding:5px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--dim)}.stack td:first-child::before{display:none}#tabla td:first-child{font-size:24px;padding:4px 0}}
+</style></head><body>
+
+<header class="hero">
+ <div class="a">
+  <h1>El efecto compuesto: la octava maravilla o tu peor enemigo</h1>
+  <p>Reel vertical de 78 segundos. Dos cuates con la misma cara y los mismos $10,000 cruzan la puerta de Don Chuy. Diez campanazos después:</p>
+  <dl class="duo"><dt>Toño tiene</dt><dd>$25,937</dd><dt>Beto debe</dt><dd class="d">$1,341,072</dd></dl>
+  <p style="font-size:15px">Ejemplo hipotético. Inversión: 10 % anual, reinvertida, no garantizada. Deuda: 50 % nominal anual, capitalización mensual, sin pagos ni cargos.</p>
+ </div>
+ <div class="r">
+  <div><video id="v" src="MG-1-escena-4.mp4" poster="poster.jpg" controls muted playsinline preload="metadata" aria-label="Motion graphics: una pila de monedas y un ticket crecen a la misma escala"></video>
+  <div class="tabs"><button id="b1" aria-pressed="true">Escena 4: años 1 a 5</button><button id="b2" aria-pressed="false">Escena 6: años 6 a 10</button></div></div>
+  <p class="note">Motion graphics ya terminados. Trae sonido: actívalo en el reproductor.</p>
+ </div>
+</header>
+
+<nav aria-label="Secciones"><div class="scroll">
+ <a href="#antes">Antes de grabar</a><a href="#cuentas">Cuentas</a><a href="#mundo">Personajes</a><a href="#tabla">Tabla</a><a href="#hooks">A. Hooks</a><a href="#guion">B. Guion</a><a href="#prompts">C. Prompts</a><a href="#edicion">D. Edición</a><a href="#motion">E. Motion</a><a href="#cierres">F. Cierres</a><a href="#copys">G. Copys</a><a href="#compartir">H. Compartir</a><a href="#orden">Orden de trabajo</a>
+</div></nav>
+
+<main>
+<section class="band" id="antes"><div class="w">
+ <h2>Seis decisiones antes de encender la cámara</h2>
+ <div class="g3">
+  <div><h3>Beto no paga nada</h3><p>Tu idea tenía dos versiones: pagos insuficientes en la historia y cero pagos en el cálculo. No dan el mismo número. El guion usa cero pagos, para que la cifra en pantalla sea exacta: «no abonó ni un peso».</p></div>
+  <div><h3>El millón es matemática, no pronóstico</h3><p>Una deuda real no pasa diez años quieta: hay pagos, comisiones, bloqueos y cobranza. Por eso el aviso «Ejemplo hipotético» va dentro de los motion graphics y no solo en la descripción.</p></div>
+  <div><h3>No cites a Einstein</h3><p>No hay prueba de que haya dicho lo de la octava maravilla. <a href="https://quoteinvestigator.com/2019/09/09/interest/">Quote Investigator</a> rastrea la frase a un anuncio de banco de 1925. El título funciona igual sin el nombre.</p></div>
+  <div><h3>Billetes sí, diseño legible no</h3><p>El <a href="https://mley.mx/LMEUM/articulo/17/">artículo 17 de la Ley Monetaria</a> prohíbe reproducir billetes y monedas en anuncios sin autorización. Aquí salen fajos de canto y monedas sin emblema. Si vas a pautar el video, confírmalo con un abogado o con <a href="https://www.banxico.org.mx/marco-normativo/reproduccion-billetes-monedas.html">Banxico</a>.</p></div>
+  <div><h3>Ningún número lo escribe la IA</h3><p>Los generadores de video deforman cifras y letras. Todos los prompts piden cuadros sin texto. Los números viven en los motion graphics y en la edición.</p></div>
+  <div><h3>Mismo actor para los dos</h3><p>Toño y Beto son cuates, o sea gemelos. Así nadie puede decir que uno tenía ventaja, y con una sola cara de referencia es más fácil mantener la continuidad.</p></div>
+ </div>
+</div></section>
+
+<section class="band soft" id="cuentas"><div class="w">
+ <h2>Lo que a Toño le toma cinco años, a Beto le toma uno</h2>
+ <table class="num"><thead><tr><th>Momento</th><th>Toño invierte</th><th>Beto debe</th><th>Diferencia</th></tr></thead><tbody>
+  <tr><td>Inicio</td><td>$10,000.00</td><td>$10,000.00</td><td>$0.00</td></tr>
+  <tr><td>Año 1</td><td>$11,000.00</td><td>$16,320.94</td><td>$5,320.94</td></tr>
+  <tr><td>Año 5</td><td>$16,105.10</td><td>$115,804.66</td><td>$99,699.56</td></tr>
+  <tr><td>Año 10</td><td>$25,937.42</td><td>$1,341,071.82</td><td>$1,315,134.40</td></tr>
+ </tbody></table>
+ <div class="g2" style="margin-top:34px">
+  <div><h3>50 % nominal no es 50 % efectivo</h3>
+   <p>La tasa nominal es la que se anuncia. La efectiva es la que resulta cuando el interés de cada mes también genera interés. 50 % ÷ 12 = 4.1667 % al mes, y (1 + 0.50/12)<sup>12</sup> − 1 = 63.21 % al año.</p>
+   <div>50 % nominal</div><div class="bar" style="width:79.1%"></div><div>63.21 % efectiva</div><div class="bar d"></div>
+   <p>En la inversión, el rendimiento se reinvierte una vez al año, así que 10 % nominal y 10 % efectivo son lo mismo.</p></div>
+  <div><h3>Cómo se calcula</h3>
+   <p>Toño: 10,000 × 1.10<sup>años</sup><br>Beto: 10,000 × (1 + 0.50/12)<sup>meses</sup></p>
+   <h3 style="margin-top:20px">Datos listos para comentarios</h3>
+   <ul><li>El dinero de Toño se duplica en unos 7.3 años. La deuda de Beto, en unos 17 meses.</li><li>La deuda pasa del millón en el mes 113.</li><li>El interés del último mes, $53,643, es más del doble de todo lo que juntó Toño.</li></ul>
+   <p class="dim" style="margin-top:12px">No incluye inflación, impuestos, IVA ni comisiones. Las dos tasas son supuestos, no promedios de mercado.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="mundo"><div class="w">
+ <h2>Tres personajes y tres sonidos cuentan todo</h2>
+ <div class="g3">
+  <div><h3>Don Chuy, el dueño</h3><p>62 años, mandil de mezclilla, lentes colgados. Fía, madruga y ha visto de todo. Habla como con un cliente de años: nunca regaña y se incluye en la frase.</p></div>
+  <div><h3>Toño, el constructor</h3><p>34 años, camisa mostaza, luz ámbar, siempre a la izquierda. No es un genio ni es rico. Su virtud es no tocar el dinero.</p></div>
+  <div><h3>Beto, el impulsivo</h3><p>La misma cara, camisa roja, luz roja, siempre a la derecha. Es simpático y te cae bien. Su error cabe en tres palabras: «luego la pago».</p></div>
+  <div><h3>Campanita: pasa un año</h3><p>Suena cada vez que alguien cruza la puerta. Al tercer campanazo, el público ya cuenta los años solo.</p></div>
+  <div><h3>Moneda: Toño gana</h3><p>Un tintineo corto, a la izquierda. Pocas veces, siempre igual.</p></div>
+  <div><h3>Impresora: Beto debe</h3><p>El trrrt del ticket, a la derecha. Doce golpes por año, hasta que se vuelve la percusión de la música.</p></div>
+ </div>
+ <div class="sw" aria-hidden="true" style="margin-top:26px"><i style="background:#f6ae1c"></i><i style="background:#c4122f"></i><i style="background:#1d0f0a"></i><i style="background:#fffdf6"></i><i style="background:#4a2412"></i></div>
+ <p class="dim">Ámbar #F6AE1C para Toño, rojo #C4122F para Beto, café casi negro #1D0F0A para cifras, papel #FFFDF6 y madera #4A2412. Tipografía Archivo ExtraBold, gratis en Google Fonts.</p>
+</div></section>
+
+<section class="band soft" id="tabla"><div class="w">
+ <h2>Tabla de producción: 8 escenas, 78 segundos</h2>
+ <p>Todo el montaje va a 100 BPM: un pulso dura 0.6 s, o 18 cuadros a 30 fps. Cada corte cae en un pulso. En computadora, desliza la tabla hacia la derecha.</p>
+ <div class="scroll" tabindex="0" role="region" aria-label="Tabla de producción"><table class="stack"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="hooks"><div class="w">
+ <h2>A. Cinco hooks alternativos</h2>
+ <p>El corte principal abre con «Los dos son diez mil. Uno te va a salir carísimo.» porque amenaza sin revelar la cifra. Estos cinco lo reemplazan sin tocar el resto del video.</p>
+ <div class="g2" id="hk" style="margin-top:24px"></div>
+</div></section>
+
+<section class="band soft" id="guion"><div class="w">
+ <h2>B. El guion completo</h2>
+ <div id="gu"></div>
+</div></section>
+
+<section class="band" id="prompts"><div class="w">
+ <h2>C. Prompts para generar cada escena</h2>
+ <p>Genera primero las tres referencias y súbelas como imagen de personaje o de inicio en cada clip. Si tu generador hace clips más cortos que la duración indicada, parte la toma en dos. Las frases se quedan en español en los dos idiomas.</p>
+ <div class="row"><button id="es" aria-pressed="true">Español</button><button id="en" aria-pressed="false">English</button><span class="dim">Prueba en inglés si el generador no obedece la cámara.</span></div>
+ <div class="pr" style="border:0"><div><h3>Reglas para todos</h3><small>Pégalo al final de cada prompt</small></div><p id="neg"></p><button data-c="neg">Copiar</button></div>
+ <div id="ps"></div>
+</div></section>
+
+<section class="band soft" id="edicion"><div class="w">
+ <h2>D. Guía de edición</h2>
+ <h3>Línea de tiempo (1080 × 1920, 30 fps)</h3>
+ <table style="margin-bottom:34px"><thead><tr><th>Tiempo</th><th>Cuadro</th><th>Clip</th><th>Qué pasa ahí</th></tr></thead><tbody id="co"></tbody></table>
+ <div class="g2">
+  <div><h3>En CapCut</h3><ol>
+   <li>Proyecto 9:16 a 30 fps. Pon primero la voz completa y ajústala a los tiempos de la tabla.</li>
+   <li>Coloca los clips en la pista principal. MG-1 y MG-2 entran como un clip más, a pantalla completa.</li>
+   <li>Escena 3: Toño en la pista principal y Beto como superposición. A cada uno, máscara rectangular de media pantalla y posición horizontal de −270 y +270 px. Línea negra de 6 px al centro.</li>
+   <li>Escenas 1 y 5B: curva de velocidad rápida al inicio y lenta al final.</li>
+   <li>Textos con animación de entrada de 0.2 s. Nada de texto que rebote o gire.</li>
+   <li>Subtítulos automáticos, corregidos a mano. Apágalos durante MG-1 y MG-2: la cifra ya está en pantalla.</li>
+   <li>Exporta en 1080p, 30 fps, tasa de bits alta. Revisa el resultado en el teléfono y sin sonido.</li></ol></div>
+  <div><h3>En Premiere Pro</h3><ol>
+   <li>Secuencia de 1080 × 1920 a 30 fps. Marcadores cada 18 cuadros, o usa la tabla de cortes.</li>
+   <li>V1 clips, V2 mitad de Beto, V3 motion graphics, V4 textos y V5 subtítulos. A1 voz, A2 efectos, A3 música.</li>
+   <li>Escena 3: efecto Recortar al 25 % por lado en cada clip y Posición horizontal en 270 y 810.</li>
+   <li>Escenas 1 y 5B: Reasignación de tiempo con rampa suave. Desenfoque direccional de 2 cuadros en el corte.</li>
+   <li>Lumetri: ámbar en luces altas para Toño, rojo en medios tonos para Beto. Baja la saturación solo en la escena 7.</li>
+   <li>Lleva la voz al canal de Diálogo y activa la atenuación automática de la música.</li>
+   <li>Exporta H.264, 1080 × 1920, 30 fps, de 15 a 20 Mbps, audio AAC de 48 kHz.</li></ol></div>
+  <div><h3>Mezcla de sonido</h3><ul>
+   <li>Voz al frente. Mezcla final cerca de −14 LUFS, sin pasar de −1 dB de pico.</li>
+   <li>Música unos 20 dB debajo de la voz. En 48.6 s se corta por completo: ese silencio vende la sorpresa.</li>
+   <li>Los MG ya traen sus efectos sincronizados, con pico de −3 dB. Bájalos unos 8 dB cuando hable Don Chuy y súbelos entre 48.6 y 51.9 s.</li></ul></div>
+  <div><h3>Texto en pantalla</h3><ul>
+   <li>Una idea por pantalla, siete palabras como máximo.</li>
+   <li>Archivo ExtraBold de 90 a 120 px. Subtítulos de 54 px en dos líneas.</li>
+   <li>Deja libres los 220 px de arriba, los 400 de abajo y los 120 de la derecha: ahí van los botones de las aplicaciones.</li>
+   <li>El texto entra con la palabra que nombra, no antes. En la escena 2 aparece hasta la pregunta.</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="motion"><div class="w">
+ <h2>E. El motion graphic: dos cantidades, una sola regla</h2>
+ <p>La mayoría de las gráficas haría trampa para que quepan los dos números. Aquí cada peso mide lo mismo en ambos lados, y lo que no cabe se vuelve el efecto especial.</p>
+ <div class="g3" style="margin-top:22px">
+  <div><h3>Toño: una moneda, mil pesos</h3><p>Diez monedas al inicio y casi 26 al final. Caen una vez al año, porque su rendimiento se reinvierte una vez al año.</p></div>
+  <div><h3>Beto: una franja, un mes</h3><p>El ticket tiene 120 franjas. Cada una mide exactamente el interés de ese mes: la primera, $417; la última, $53,643. Se ve cómo el interés genera interés.</p></div>
+  <div><h3>La escala no se mueve</h3><p>$10,000 miden 130 px en los dos lados. En el año 5 el ticket ya toca el techo del teléfono. En el año 10 mediría nueve pantallas.</p></div>
+  <div><h3>MG-1, escena 4 (10.8 s)</h3><p>Cámara fija. Año 1 con pausa para leer las dos cifras. Años 2 a 5, un campanazo por pulso. El ticket se sale de cuadro en el año 5.</p></div>
+  <div><h3>MG-2, escena 6 (11.4 s)</h3><p>0 a 3 s: resultado de Toño, y la cifra de Beto se va volando. 3.6 a 6.6 s: subida por el ticket. 6.6 s: golpe. 8.4 a 9.6 s: la cámara se aleja. Después, dos segundos quietos para leer.</p></div>
+  <div><h3>Reglas si lo rehaces</h3><p>Escala lineal, sin eje cortado. Contadores con ancho fijo por dígito. Números sin desenfoque aunque el fondo se mueva. Aviso «Ejemplo hipotético» dentro del cuadro.</p></div>
+ </div>
+</div></section>
+
+<section class="band end" id="cierres"><div class="w">
+ <h2>F. Tres cierres emocionales</h2>
+ <p>El corte principal termina con «¿Pa’ quién está trabajando el tuyo?». Estos tres cambian solo la escena 8.</p>
+ <div class="g3" id="ci" style="margin-top:22px"></div>
+</div></section>
+
+<section class="band soft" id="copys"><div class="w">
+ <h2>G. Copys para publicar</h2>
+ <div class="g3" id="cy"></div>
+</div></section>
+
+<section class="band" id="compartir"><div class="w">
+ <h2>H. La llamada a compartir</h2>
+ <p>No pide «dale like». Pide mandárselo a una persona concreta, con la frase que Beto ya dejó sembrada en la escena 3.</p>
+ <div class="g3" id="ct" style="margin-top:20px"></div>
+</div></section>
+
+<section class="band end" id="orden"><div class="w">
+ <h2>Orden de trabajo</h2>
+ <ol style="font-size:18px">
+  <li>Graba o genera la voz completa de Don Chuy. Los tiempos dependen de ella.</li>
+  <li>Genera las tres referencias y no avances hasta que Don Chuy y los cuates te convenzan.</li>
+  <li>Genera los 11 clips. Empieza por 7B, la moneda: si ese primer plano funciona, funciona el reel.</li>
+  <li>Monta la voz, los clips, MG-1 y MG-2 con la tabla de cortes. Al final, música y textos.</li>
+  <li>Revisa tres veces: sin sonido, solo con audio y en el teléfono. Confirma que se lea el aviso legal.</li>
+  <li>Publica el corte principal. A la semana, prueba el hook de «luego la pago» y compara cuántos siguen viendo a los 3 segundos.</li>
+ </ol>
+</div></section>
+</main>
+
+<script src="datos.js"></script>
+<script>{
+const $=i=>document.getElementById(i), e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('th').innerHTML=COLS.map(c=>`<th scope="col">${e(c)}</th>`).join('');
+$('tb').innerHTML=ESCENAS.map(s=>'<tr>'+[s.t,s.d,s.psi,s.vis,s.acc,s.dia,s.txt,s.cam,s.sfx,s.mus,s.tra,s.pro].map((x,i)=>`<td data-l="${COLS[i]}">${e(x)}</td>`).join('')+'</tr>').join('');
+$('hk').innerHTML=HOOKS.map(h=>`<div class="hk"><h3>${e(h.k)}</h3><q>${e(h.f)}</q><p><b>Imagen:</b> ${e(h.v)}</p><p><b>En pantalla:</b> ${e(h.x)}</p><p class="aco">${e(h.w)}</p></div>`).join('');
+$('gu').innerHTML=GUION.map(([t,l])=>`<div class="sc"><h3>${e(t)}</h3><div>${l.map(([q,x])=>q?`<p class="dlg"><b>${e(q)}</b>${e(x)}</p>`:`<p class="aco">${e(x)}</p>`).join('')}</div></div>`).join('');
+$('co').innerHTML=CORTES.map(c=>'<tr>'+c.map(x=>`<td>${e(x)}</td>`).join('')+'</tr>').join('');
+$('ci').innerHTML=CIERRES.map(c=>`<div class="ci"><h3>${e(c.t)}</h3><q>${e(c.q)}</q><p>${e(c.a)}</p><p>${e(c.w)}</p></div>`).join('');
+const box=(a,p)=>a.map((c,i)=>`<div class="cp"><h3>${e(c.r)}</h3><div id="${p+i}">${e(c.c)}</div><button data-c="${p+i}">Copiar</button></div>`).join('');
+$('cy').innerHTML=box(COPYS,'cy');$('ct').innerHTML=box(CTAS,'ct');
+let L='es';
+const prompts=()=>{$('neg').textContent=NEG[L];$('neg').lang=L;$('ps').innerHTML=PROMPTS.map((p,i)=>(p.g?`<h3 class="gr">${e(p.g)}</h3>`:'')+`<div class="pr"><div><h3>${e(p.t)}</h3><small>${e(p.d)}</small></div><p id="p${i}" lang="${L}">${e(p[L])}</p><button data-c="p${i}">Copiar</button></div>`).join('');for(const k of['es','en'])$(k).setAttribute('aria-pressed',k===L)};
+prompts();$('es').onclick=()=>{L='es';prompts()};$('en').onclick=()=>{L='en';prompts()};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const el=$(b.dataset.c);
+ try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copiado'}catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texto seleccionado'}
+ setTimeout(()=>b.textContent='Copiar',1800)});
+const v=$('v'),F=['MG-1-escena-4.mp4','MG-2-escena-6.mp4'];let cur=0;
+const go=(i,play)=>{cur=i;v.src=F[i];$('b1').setAttribute('aria-pressed',i===0);$('b2').setAttribute('aria-pressed',i===1);if(play)v.play().catch(()=>{})};
+$('b1').onclick=()=>go(0,1);$('b2').onclick=()=>go(1,1);v.onended=()=>go(1-cur,1);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});
+}</script>
+</body></html>

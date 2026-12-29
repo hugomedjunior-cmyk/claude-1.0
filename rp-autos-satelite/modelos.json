@@ -1,0 +1,6 @@
+{
+  "_nota": "Modelos disponibles, tal como vienen en MARKETPLACE.PDF. Ejemplo: [\"Marca Modelo Año\"]. Hasta 4 por renglón; si queda vacío no sale nada.",
+  "pickups": [],
+  "vans": [],
+  "cajas": []
+}

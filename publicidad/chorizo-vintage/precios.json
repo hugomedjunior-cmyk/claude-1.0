@@ -1,0 +1,9 @@
+{
+  "nota": "Escribe aqui los chorizos y su precio. Mientras diga [PRECIO], el video sale sin la escena de precios.",
+  "titulo": "Cartelera de chorizos",
+  "filas": [
+    ["Chorizo [TIPO]", "[PRECIO]"],
+    ["Chorizo [TIPO]", "[PRECIO]"],
+    ["Chorizo [TIPO]", "[PRECIO]"]
+  ]
+}

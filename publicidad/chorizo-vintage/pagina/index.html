@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cartelera de chorizos</title>
+<meta name="claude:search" content="Cartelera de precios de chorizos con estilo de cartel antiguo de lucha libre para Minisúper AM. Se escriben el tipo de chorizo y su precio, la imagen se actualiza al momento y se guarda como post 4:5 o historia 9:16.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Titulo;src:url(titulo.ttf)}
+@font-face{font-family:Texto;font-weight:600;src:url(texto6.ttf)}
+@font-face{font-family:Texto;font-weight:700;src:url(texto.ttf)}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;background:#E99154;color:#4A2718;font:600 17px/1.45 Texto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+h1{font:400 clamp(34px,9vw,52px)/1.05 Titulo,Impact,sans-serif;margin:0 0 6px;text-transform:uppercase}
+p{margin:0}
+img{display:block;width:100%;height:auto;border-radius:10px;background:#FDF5EB;-webkit-touch-callout:default}
+form{background:#FDF5EB;border:4px solid #4A2718;border-radius:14px;padding:16px}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;gap:8px}
+legend{padding:0;margin-bottom:6px}
+fieldset label{flex:1;cursor:pointer}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:grid;place-items:center;min-height:48px;border:3px solid #4A2718;border-radius:10px;text-align:center}
+input:checked+span{background:#4A2718;color:#FDF5EB}
+input:focus-visible+span,button:focus-visible,.f input:focus-visible{outline:4px solid #D92323;outline-offset:2px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;margin-bottom:10px}
+.f input{font:600 17px Texto,system-ui,sans-serif;color:#4A2718;background:#fff;border:2px solid #B77C50;border-radius:8px;height:48px;padding:0 10px;width:100%}
+.f input+input{color:#D92323;font-weight:700}
+button{font:700 18px Texto,system-ui,sans-serif;color:#4A2718;background:none;border:3px solid #4A2718;border-radius:10px;min-height:48px;cursor:pointer}
+.f button{font-size:22px;border:0;padding:0}
+#mas,#guarda{width:100%}
+#guarda{background:#D92323;color:#FDF5EB;border-color:#D92323;border-radius:30px;min-height:58px;font-size:21px;margin-top:12px}
+#aviso{margin-top:12px;min-height:1.45em}
+[hidden]{display:none!important}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;padding-top:36px}#vista{position:sticky;top:24px}#vista img{max-height:calc(100vh - 60px);width:auto;max-width:100%;margin:auto}}
+</style></head><body>
+<main>
+<div id="vista"><img id="foto" src="post.jpg" alt="Cartelera de chorizos con los precios que escribiste" width="1080" height="1350"></div>
+<div>
+<h1>Cartelera de chorizos</h1>
+<p style="margin-bottom:16px">Escribe tus chorizos y sus precios. El cartel cambia mientras escribes.</p>
+<form id="forma">
+<fieldset><legend>Tamaño</legend>
+<label><input type="radio" name="tam" id="tam-post" value="post" checked><span>Post 4:5</span></label>
+<label><input type="radio" name="tam" id="tam-historia" value="historia"><span>Historia 9:16</span></label></fieldset>
+<div id="filas"></div>
+<button type="button" id="mas">Agregar otro chorizo</button>
+<button type="submit" id="guarda" hidden>Guardar imagen</button>
+<p id="aviso" role="status"></p>
+</form>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),CLAVE='cartelera-chorizos';
+const vacio=()=>({tam:'post',filas:[['Chorizo [TIPO]','[PRECIO]'],['Chorizo [TIPO]','[PRECIO]'],['Chorizo [TIPO]','[PRECIO]']]});
+const bien=d=>d&&Array.isArray(d.filas)&&d.filas.length?{tam:d.tam==='historia'?'historia':'post',filas:d.filas.slice(0,6).map(f=>[String(f[0]??''),String(f[1]??'')])}:null;
+let E=vacio(),listo=false,turno=0,url='',blob=null,bajar=null;
+const fondos={},CAJA={post:{h:1350,x:384,y:528,w:646,zona:468,paso:156,aire:22},historia:{h:1920,x:440,y:740,w:580,zona:614,paso:204,aire:36}};
+const peso=s=>{s=s.trim();return /^\d[\d.,]*$/.test(s)?'$'+s:s};
+const falta=()=>E.filas.filter(f=>!f[1].trim()||/\[/.test(f[0]+f[1])).length;
+function dibuja(){
+  if(!listo)return;
+  const c=CAJA[E.tam],n=E.filas.length,p=Math.min(c.paso,c.zona/n),h=p-Math.min(c.aire,p*.17),l=document.createElement('canvas');l.width=1080;l.height=c.h;
+  const g=l.getContext('2d');g.drawImage(fondos[E.tam],0,0);g.textBaseline='alphabetic';
+  const caja=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+  const cabe=(s,fam,t,w)=>{g.font=`${t}px ${fam}`;const a=g.measureText(s).width;t=a>w?t*w/a:t;g.font=`${t}px ${fam}`;return t};
+  E.filas.forEach((f,k)=>{
+    const y=c.y+k*p,b=peso(f[1]),a=f[0].trim();
+    caja(c.x+7,y+7,c.w,h,14);g.fillStyle='#4A2718';g.fill();caja(c.x,y,c.w,h,14);g.fillStyle='#FBF3E7';g.fill();g.lineWidth=8;g.strokeStyle='#4A2718';g.stroke();
+    caja(c.x+10,y+10,c.w-20,h-20,8);g.lineWidth=3;g.strokeStyle='#D92323';g.stroke();
+    let t=cabe(b,'CartelPrecio',h*.52,c.w*.4);const wb=g.measureText(b).width;g.fillStyle='#D92323';g.textAlign='right';g.fillText(b,c.x+c.w-34,y+h/2+t*.35);
+    t=cabe(a,'CartelTexto',Math.min(h*(n>4?.44:.36),54),c.w-wb-94);g.fillStyle='#4A2718';g.textAlign='left';g.fillText(a,c.x+34,y+h/2+t*.34);
+  });
+  const m=++turno;
+  l.toBlob(b=>{if(m!==turno||!b)return;blob=b;const v=url;url=URL.createObjectURL(b);const i=$('foto');i.width=1080;i.height=c.h;i.src=url;if(v)setTimeout(()=>URL.revokeObjectURL(v),1500)},'image/png');
+}
+function avisa(s){$('aviso').textContent=s||(falta()?`Faltan datos en ${falta()} ${falta()===1?'renglón':'renglones'}.`:'Para guardarla también puedes dejar el dedo sobre la imagen.')}
+function cambio(){try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch{}window.claude?.hot?.snapshot(()=>E);dibuja();avisa()}
+function pinta(){
+  $('tam-'+E.tam).checked=true;
+  $('filas').replaceChildren(...E.filas.map((f,k)=>{
+    const d=document.createElement('div');d.className='f';
+    ['Chorizo','Precio'].forEach((n,j)=>{const i=document.createElement('input');i.id=`f${k}-${j}`;i.value=f[j];i.setAttribute('aria-label',`${n}, renglón ${k+1}`);i.placeholder=n;i.autocomplete='off';if(j)i.inputMode='decimal';
+      i.onfocus=()=>{if(/\[/.test(i.value))i.select()};i.oninput=()=>{E.filas[k][j]=i.value;cambio()};d.append(i)});
+    const q=document.createElement('button');q.type='button';q.id=`q${k}`;q.textContent='×';q.setAttribute('aria-label',`Quitar renglón ${k+1}`);q.disabled=E.filas.length<2;q.style.opacity=q.disabled?.3:1;q.onclick=()=>{E.filas.splice(k,1);pinta();cambio()};d.append(q);return d}));
+  $('mas').hidden=E.filas.length>5;
+}
+$('mas').onclick=()=>{E.filas.push(['Chorizo [TIPO]','[PRECIO]']);pinta();cambio();$(`f${E.filas.length-1}-0`).focus()};
+document.querySelectorAll('[name=tam]').forEach(r=>r.onchange=()=>{E.tam=r.value;cambio()});
+$('forma').onsubmit=async e=>{e.preventDefault();if(!bajar||!blob)return;
+  try{await bajar.save({filename:`Minisuper_AM_Cartelera_chorizos_${E.tam}.png`,data:blob});avisa('Imagen guardada.')}catch{avisa('No se guardó. Deja el dedo sobre la imagen para guardarla.')}};
+async function arranca(d){
+  let g=null;try{g=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+  E=bien(d)||bien(g)||vacio();pinta();avisa();
+  const trae=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r};
+  try{
+    await Promise.all([['CartelPrecio','precio.ttf'],['CartelTexto','texto.ttf']].map(async([n,u])=>{const f=new FontFace(n,await(await trae(u)).arrayBuffer());await f.load();document.fonts.add(f)}).concat(['post','historia'].map(async n=>{fondos[n]=await createImageBitmap(await(await trae(n+'.jpg')).blob())})));
+    listo=true;dibuja();
+  }catch{avisa('No cargó el cartel. Vuelve a abrir la página.')}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(arranca):arranca(window.claude?.hot?.data);
+(async()=>{bajar=await window.claude?.use?.('downloads')??null;$('guarda').hidden=!bajar})();
+}
+</script></body></html>

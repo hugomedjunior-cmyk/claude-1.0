@@ -1,0 +1,10 @@
+# Lo que usan carrusel-despensa, kit-carnita-asada y la skill cinetic-studio.
+# ffmpeg y ruff ya vienen en la máquina de Claude Code.
+numpy>=2.5,<3
+opencv-python-headless>=5.1,<6
+pillow>=13,<14
+pillow-heif>=1.9,<2
+scipy>=1.18,<2
+onnxruntime>=1.29,<2
+skia-python>=144,<145
+uharfbuzz>=0.57,<1

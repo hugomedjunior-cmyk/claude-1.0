@@ -15,7 +15,7 @@
 | 19 – 22 | Decisión | Tres cortes rápidos; GRANDE se infla y se aplasta | La mejor elección no es la más grande. | LA MEJOR ELECCIÓN NO ES LA MÁS GRANDE. |
 | 22 – 25 | Mensaje | La van se enciende y el selector la elige | Es la que necesita tu negocio. | ES LA QUE NECESITA TU NEGOCIO. |
 | 25 – 27 | Selección | Tres tarjetas en 3D; el selector pasa por cada una | Encuentra el que se adapta a tu negocio. | ENCUENTRA EL QUE SE ADAPTA A TU NEGOCIO. |
-| 27 – 30 | Firma | Escudo dorado sobre negro | RP Autos y Camiones. | Lema, WhatsApp 614-483-7217 y nombre de la campaña |
+| 27 – 30 | Firma | Escudo dorado sobre negro | RP Autos y Camiones. | Lema, WhatsApp 614-483-7217 y Av. Progreso Nacional 2101 |
 
 ## Decisiones
 

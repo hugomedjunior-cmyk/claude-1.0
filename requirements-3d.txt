@@ -1,0 +1,3 @@
+# Blender como módulo de Python (unos 430 MB). Solo para rehacer las piezas 3D de kit-carnita-asada.
+# No se instala al iniciar la sesión: python3 -m pip install -r requirements-3d.txt
+bpy>=5.3,<6
